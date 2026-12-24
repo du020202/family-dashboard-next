@@ -4,7 +4,8 @@ create table if not exists public.ingest_tables (
   table_name  text primary key,
   can_write   boolean not null default false,
   can_replace boolean not null default false,  -- 보낸 목록에 없는 행을 지우는 replace 허용
-  read_order  text   -- 읽기를 허용하려면 정렬할 열(기본키)을 적는다. 비어 있으면 읽을 수 없다
+  protect_cols text[] not null default '{}',   -- 사용자가 화면에서 바꾸는 열. 피클이 보내면 거절한다
+  read_order  text   -- 읽기를 허용하려면 정렬할 열(기본키, 여러 개면 쉼표)을 적는다. 비어 있으면 읽을 수 없다
 );
 alter table public.ingest_tables enable row level security;  -- 정책 없음: 로그인 사용자는 접근 불가
 revoke all on public.ingest_tables from anon, authenticated;
@@ -36,6 +37,7 @@ begin
   end if;
   select k into bad from unnest(keys) k
    where not exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = rel and a.attname = k and a.attnum > 0 and not a.attisdropped) limit 1;
+  if keys && reg.protect_cols then raise exception '피클이 쓸 수 없는 열이 있습니다: %', reg.protect_cols using errcode = '42501'; end if;
   if bad is not null then raise exception '없는 열: %.%', p_table, bad using errcode = '42703'; end if;
 
   select array_agg(a.attname::text order by a.attnum) into pk
@@ -64,3 +66,22 @@ begin
 end $$;
 revoke all on function public.ingest_rows(text, jsonb, text) from public, anon, authenticated;
 grant execute on function public.ingest_rows(text, jsonb, text) to service_role;
+
+-- 피클이 만드는 데이터(쓰기)와 화면에서 입력하는 데이터(읽기)
+insert into public.ingest_tables (table_name, can_write, can_replace, protect_cols, read_order) values
+  ('lib_loans',           true,  true,  '{}', null),
+  ('lib_holds',           true,  true,  '{}', null),
+  ('lib_reserves',        true,  true,  '{}', null),
+  ('lib_logs',            true,  true,  '{}', null),
+  ('lib_series',          true,  true,  '{}', null),
+  ('lib_books',           true,  true,  '{}', null),
+  ('lib_feed',            true,  false, '{}', null),
+  ('family_feed',         true,  false, '{}', null),
+  ('kakao_memos',         true,  false, '{cat_override,cat_override_at,deleted_at}', null),
+  ('kakao_attachments',   true,  false, '{}', null),
+  ('lib_excluded',        false, false, '{}', 'name'),
+  ('lib_custom_series',   false, false, '{}', 'name'),
+  ('lib_book_marks',      false, false, '{}', 'book_key'),
+  ('lib_cancel_requests', true,  false, '{}', 'lib,who,t,kind')   -- 처리한 요청에 processed_at 을 적는다
+on conflict (table_name) do update set can_write = excluded.can_write, can_replace = excluded.can_replace,
+  protect_cols = excluded.protect_cols, read_order = excluded.read_order;

@@ -364,7 +364,7 @@
 
   function signOut() {
     var done = function () { member = null; snap = null; try { location.reload(); } catch (e) {} };
-    return sb().auth.signOut().then(done, done);
+    return sb().auth.signOut({ scope: 'local' }).then(done, done);
   }
 
   window.FamSupa = {
