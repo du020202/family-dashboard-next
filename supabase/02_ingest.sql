@@ -46,9 +46,10 @@ begin
   select string_agg(format('%I', k), ', ') into cols from unnest(keys) k;
 
   if pk is null or not (pk <@ keys) then
+    -- where true: API 연결의 safeupdate 가 WHERE 없는 DELETE 를 거절한다
     -- 자동 번호 기본키처럼 보낸 행에 키가 없으면 겹치는 행을 알 수 없다. 전체 교체만 가능하다
     if p_mode <> 'replace' then raise exception '기본키(%)가 rows 에 없어 upsert 할 수 없습니다', pk using errcode = '22023'; end if;
-    execute format('delete from public.%I', p_table); get diagnostics n_del = row_count;
+    execute format('delete from public.%I where true', p_table); get diagnostics n_del = row_count;
     execute format('insert into public.%I (%s) select %s from jsonb_populate_recordset(null::public.%I, $1)', p_table, cols, cols, p_table) using p_rows;
     get diagnostics n_up = row_count;
   else
