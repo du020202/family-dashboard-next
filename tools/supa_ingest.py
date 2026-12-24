@@ -1,6 +1,6 @@
 """auto_sync.py 에서 불러 쓰는 Supabase 전송 모듈 (표준 라이브러리만 사용).
 
-    from supa_ingest import push_library, write, read, upload
+    from supa_ingest import push_family, push_library, write, read, upload
 
 토큰은 코드에 적지 않고 환경변수 FAM_INGEST_TOKEN 에서 읽는다.
 실패하면 IngestError 를 던지므로 기존 GitHub 저장 단계와 따로 try 로 감싼다.
@@ -124,3 +124,36 @@ def push_library(data):
     if feed:
         done["lib_feed"] = write("lib_feed", feed)["written"]
     return {"written": done, "skipped": skipped}
+
+
+# ---------- 가족 대시보드: data.enc.json 으로 암호화하기 직전의 DATA(dict) 를 그대로 넘긴다 ----------
+# family_feed(section 기본키, payload, updated_at). DATA 의 최상위 키 하나가 섹션 하나가 된다.
+FAMILY_SECTIONS = {   # 화면이 읽는 섹션 -> 값이 None 일 때 대신 넣을 빈 값
+    "asOf": "", "mealNote": "",
+    "family": [], "weekly": [], "once": [], "ddays": [], "schoolPlans": [], "schoolVacations": [],
+    "achievement": {}, "climbing": {}, "jadamMeals": {}, "library": {}, "meals": {}, "school": {},
+    "schoolPlan": {}, "shortSchoolDays": {}, "skipWeekly": {}, "weather": {}, "weblis": {},
+}
+FAMILY_MEDIA = ("pdf", "meal", "weblis")   # 원본 사진: 각각 [{"label": 설명, "src": "data:image/..."}]
+
+
+def push_family(data=None, media=None):
+    """가족 대시보드의 생성 데이터를 보낸다. 할 일, 일정, 메시지 같은 사용자 입력은 다른 테이블이라 건드리지 않는다.
+    data:  DATA 전체. None 값은 빈 값으로 보내 화면의 옛 내용을 지운다. 키가 아예 없는 섹션은
+           이전 내용이 남고 결과의 missing 에 나온다.
+    media: media.enc.json 으로 암호화하기 직전의 dict. 바뀌었을 때만 넘기면 된다."""
+    if data is None and media is None:
+        raise IngestError("보낼 데이터가 없습니다")
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    out = {}
+    if media is not None:
+        rows = [{"section": "media." + k, "payload": media.get(k) or [], "updated_at": now} for k in FAMILY_MEDIA]
+        out["media"] = write("family_feed", rows)["written"]
+    if data is not None:
+        if not data.get("family"):
+            raise IngestError("DATA 의 family(구성원 목록)가 비어 있습니다. 변수를 맞게 넘겼는지 확인하세요")
+        rows = [{"section": k, "payload": FAMILY_SECTIONS.get(k, {}) if v is None else v, "updated_at": now}
+                for k, v in data.items()]
+        out["written"] = write("family_feed", rows)["written"]   # 요청 하나라서 전부 들어가거나 하나도 안 들어간다
+        out["missing"] = [k for k in FAMILY_SECTIONS if k not in data]
+    return out

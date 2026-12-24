@@ -261,6 +261,35 @@
     });
   }
 
+  /* ---------- 생성 데이터 (family_feed) ----------
+     피클이 넣은 섹션을 { 섹션: 내용 } 으로 합친다. 원본 사진(media.*)은 커서 볼 때만 따로 받는다. */
+  function feedRows(cols, media) {
+    var q = sb().from('family_feed').select(cols);
+    q = media ? q.like('section', 'media.%') : q.not('section', 'like', 'media.%');
+    return q.order('section').then(function (r) {
+      if (r.error) throw new Error('생성 데이터를 받지 못했습니다: ' + r.error.message);
+      return r.data || [];
+    });
+  }
+  function feedSig(rows) { return rows.map(function (r) { return r.section + '@' + r.updated_at; }).join('|'); }
+  /* sig 를 주면 바뀐 것이 있을 때만 내용을 받고, 그대로면 null 을 돌려준다 */
+  function feed(sig) {
+    var first = sig === undefined ? Promise.resolve(true)
+      : feedRows('section,updated_at').then(function (rows) { return feedSig(rows) !== sig; });
+    return first.then(function (changed) {
+      if (!changed) return null;
+      return feedRows('section,payload,updated_at').then(function (rows) {
+        var data = {}; rows.forEach(function (r) { data[r.section] = r.payload; });
+        return { data: data, sig: feedSig(rows) };
+      });
+    });
+  }
+  function media() {
+    return feedRows('section,payload', true).then(function (rows) {
+      var m = {}; rows.forEach(function (r) { m[r.section.slice(6)] = r.payload; }); return m;
+    });
+  }
+
   /* ---------- 실시간 알림 ----------
      알림은 '무언가 바뀌었다'는 신호로만 쓰고, 내용은 pull 로 다시 받는다 (RLS·정렬·합치기를 한 곳에서 처리).
      서버가 테이블 구독을 확인해 준 뒤에만 live 로 본다. publication 에 테이블이 없으면 live 가 되지 않고
@@ -334,7 +363,7 @@
     if (el) el.textContent = member ? ('로그인: ' + member.display_name + ' (' + member.member_key + ')' + (live ? ' · 실시간 연결됨' : '')) : '로그인되지 않음';
   }
 
-  /* 잠금 해제 때 한 번 부른다: 로그인 확인 -> 구성원 확인 -> (올리지 못한 변경 먼저 올림) -> 서버 상태 받기 */
+  /* 화면을 열 때 한 번 부른다: 로그인 확인 -> 구성원 확인 -> (올리지 못한 변경 먼저 올림) -> 서버 상태 받기 */
   function open(base) {
     return ensureSession().then(function (session) {
       return sb().from('family_members').select('member_key,display_name,role').eq('user_id', session.user.id).maybeSingle();
@@ -362,25 +391,23 @@
     });
   }
 
+  /* 다음에 다른 계정으로 로그인해도 이 계정의 내용이 섞이지 않게, 이 기기에 남은 사본도 지운다 */
   function signOut() {
-    var done = function () { member = null; snap = null; try { location.reload(); } catch (e) {} };
+    var done = function () {
+      member = null; snap = null;
+      [K_STATE, K_AT, K_SYNC, K_SNAP].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { location.reload(); } catch (e) {}
+    };
     return sb().auth.signOut({ scope: 'local' }).then(done, done);
   }
 
   window.FamSupa = {
     ready: function () { return !!member; },
     member: function () { return member; },
-    open: open, push: push, pull: pull, signOut: signOut,
+    open: open, push: push, pull: pull, signOut: signOut, feed: feed, media: media,
     watch: watch, unwatch: unwatch, live: function () { return live; }
   };
 
-  function wire() {
-    var b = document.getElementById('supaSignOut');
-    if (b) b.addEventListener('click', function () {
-      if (confirm('이 기기에서 로그아웃할까요? 다시 쓰려면 이메일과 비밀번호가 필요합니다.')) signOut();
-    });
-    showAccount();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
-  else wire();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showAccount);
+  else showAccount();
 })();

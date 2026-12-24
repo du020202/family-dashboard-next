@@ -1995,29 +1995,6 @@ html[data-role="kid"] [data-noset]{display:none!important}
   .brand{cursor:default;-webkit-user-select:none;user-select:none}
 
 
-  /* ---------- GitHub 토큰 입력란 눈(보기/숨기기) 토글 ---------- */
-  .patrow2{position:relative;display:block}
-  .patrow2 .patinput2{width:100%;padding-right:48px}
-  .pateye2{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;
-    display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:inherit;
-    opacity:.6;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .pateye2:hover{background:rgba(120,150,130,.16);opacity:.95}
-  .pateye2[data-shown="1"]{opacity:1}
-  .pateye2:focus-visible{outline:2px solid currentColor;outline-offset:1px;opacity:1}
-  .pateye2 svg{width:19px;height:19px;display:block;pointer-events:none}
-  .pateye2 .eye-hide{display:none}
-  .pateye2[data-shown="1"] .eye-on{display:none}
-  .pateye2[data-shown="1"] .eye-hide{display:block}
-  @media (max-width:400px){ .pateye2{width:34px;height:34px;right:3px} .patrow2 .patinput2{padding-right:44px} }
-
-
-  /* ---------- 토큰 원클릭 전달 (10분 임시) ---------- */
-  .relay2{margin-top:2px}
-  .relay2 .row2>.relaybtn2{min-width:100%;white-space:normal;line-height:1.35;word-break:keep-all}
-  .relay2 .hint2 b{font-weight:800}
-  .relayhint2.ok{color:#14724F!important;font-weight:800}
-  .relaybtn2[disabled]{opacity:.55}
-
 </style></head>
 <body>
 
@@ -2025,14 +2002,10 @@ html[data-role="kid"] [data-noset]{display:none!important}
   <div class="lockcard">
     <div class="locklogo">🏡</div>
     <div class="lockttl">우리 가족</div>
-    <div class="locksub" id="lockSub">가족 대시보드 · 비밀번호를 입력하면 열립니다</div>
-    <input id="pinInput" class="pininput" type="tel" inputmode="numeric" autocomplete="off" maxlength="12"
-           pattern="[0-9]*" placeholder="•••••" aria-label="비밀번호">
-    <label class="lockchk"><input type="checkbox" id="rememberChk" checked> 이 기기에서 기억하기</label>
-    <button id="unlockBtn" class="lockbtn">열기</button>
+    <div class="locksub" id="lockSub">가족 대시보드 · 여는 중…</div>
     <div class="lockerr" id="lockErr"></div>
-    <button id="forgetBtn" class="lockforget">이 기기에서 기억 지우기</button>
-    <div class="lockfoot">가족 이름·일정·사진·기록은 모두 암호화되어<br>이 기기에서만 풀립니다.</div>
+    <button id="retryBtn" class="lockbtn" hidden>다시 시도</button>
+    <div class="lockfoot">가족 계정으로 로그인한 기기에서만 열립니다.</div>
   </div>
 </div>
 
@@ -2044,31 +2017,9 @@ html[data-role="kid"] [data-noset]{display:none!important}
     <div class="toggle2" data-noset><input type="checkbox" id="nightAutoChk"><span>🌙 밤 9시 30분 이후 화면 보호(시계)</span></div>
     <p class="hint2" id="supaAcct"></p>
     <p class="hint2">변경(할 일, 루틴, 메시지, 일정, 성취 기록, 상태)은 로그인한 가족 계정으로 자동 저장되고 다른 기기에 바로 반영됩니다. 실시간 연결이 끊기면 1분마다 받아옵니다.</p>
-    <div hidden>
-    <label class="fldlbl2" for="patInput2">GitHub 토큰 (기기 간 동기화)</label>
-    <div class="patrow2">
-      <input id="patInput2" class="patinput2" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
-      <button type="button" class="pateye2" id="patEye2" aria-label="토큰 보기" aria-pressed="false" title="토큰 보기"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12s3.5-6.6 9.9-6.6S21.9 12 21.9 12s-3.5 6.6-9.9 6.6S2.1 12 2.1 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12s3.5-6.6 9.9-6.6c1.7 0 3.1.5 4.4 1.2M21.9 12s-3.5 6.6-9.9 6.6c-1.7 0-3.1-.5-4.4-1.2"/><path d="M9.7 9.7a3.2 3.2 0 0 0 4.6 4.6"/><path d="M3.4 3.4l17.2 17.2"/></svg></button>
-    </div>
-    <div class="row2"><button id="patSave2" class="prim2">토큰 저장</button><button id="patClear2" class="ghost2">토큰 삭제</button></div>
-    <p class="hint2">토큰을 넣으면 엄마 폰·아빠 폰·거실 태블릿의 변경(할 일·루틴·메시지·일정·성취 기록·상태)
-      이 저장소 <b>du020202/family-dashboard</b> 에 <b>암호화된 채로</b> 자동 저장되고, 다른 기기에서 주기적으로 받아옵니다.
-      권한은 <b>Contents: Read and write</b> 만 주면 됩니다. 토큰은 이 브라우저에만 저장됩니다.</p>
-    <a class="hint2" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
-    </div>
     <div class="row2"><button id="pushNow2" class="prim2">지금 저장</button><button id="pullNow2" class="ghost2">새로 받기</button></div>
     <div class="row2"><button id="supaSignOut" class="ghost2">로그아웃</button></div>
-    <div class="relay2" id="relay2" hidden>
-      <div class="fldlbl2">토큰 원클릭 전달 · 10분간</div>
-      <div class="row2"><button id="patSend2" class="ghost2 relaybtn2" data-noset>다른 기기로 토큰 보내기</button></div>
-      <div class="row2"><button id="patTake2" class="ghost2 relaybtn2">등록된 기기에서 토큰 가져오기</button></div>
-      <p class="hint2" id="relayHint2">토큰이 있는 기기에서 [보내기]를 누르면 10분 동안 암호화된 상태 파일 안에
-        임시로 담깁니다. 새 기기에서는 [가져오기] 한 번이면 토큰을 다시 붙여넣지 않아도 됩니다.</p>
-    </div>
-
-    <div class="row2" data-noset><button id="lockNow2" class="ghost2">🔒 잠그기</button><button id="wipeLocal2" class="ghost2">이 기기 기억 지우기</button></div>
-    <p class="hint2" data-noset>아이 태블릿 모드로 바꾸려면 이 화면을 닫고 화면 왼쪽 위 <b>🏡 로고</b>를 5번 두드린 뒤,
-      잠금 화면에서 아이 비밀번호를 입력하세요.</p>
+    <p class="hint2" data-noset>아이 화면으로 바꾸려면 로그아웃한 뒤 아이 계정으로 로그인하세요.</p>
     <p class="hint2" id="deviceHint2"></p>
   </div>
 </div>
@@ -2111,7 +2062,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <button class="sync-badge" id="syncBadge" data-act="sync-open" title="기기 동기화 상태 · 설정 열기">동기화</button>
         <button class="gear" id="syncNowBtn" aria-label="새로고침" title="새로고침 — 다른 기기의 변경 받기">↻</button>
         <button class="gear" id="syncBtn" aria-label="설정" title="설정·동기화">⚙️</button>
-        <button class="gear" id="lockBtn" aria-label="잠그기" title="잠그기">🔒</button>
+        <button class="gear" id="lockBtn" aria-label="로그아웃" title="로그아웃 · 계정 바꾸기">🔒</button>
       </div>
     </header>
 
@@ -2450,7 +2401,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
           <div class="m4-tools">
             <button class="m4-tool" id="m4Refresh" aria-label="새로고침" title="새로고침 — 다른 기기의 변경 받기">↻</button>
             <button class="m4-tool" id="m4Sync" aria-label="설정" title="설정·동기화">⚙️</button>
-            <button class="m4-tool" id="m4Lock" aria-label="잠그기" title="잠그기">🔒</button>
+            <button class="m4-tool" id="m4Lock" aria-label="로그아웃" title="로그아웃 · 계정 바꾸기">🔒</button>
           </div>
         </div>
         <div class="m4-pad">
@@ -3179,7 +3130,6 @@ function norm(){
     S.routineDate=_td;
     try{
       var _cp=JSON.parse(JSON.stringify(S));
-      if(_cp.patRelay)delete _cp.patRelay;
       localStorage.setItem('fdn.state',JSON.stringify(_cp));
     }catch(e){}
   }
@@ -3189,12 +3139,7 @@ function norm(){
 function save(opts){
   if(!S)return;
   S.updatedAt=new Date().toISOString();
-  /* 임시 전달 토큰(patRelay)은 이 기기에 남기지 않는다 — 메모리·저장소용으로만 쓰고 localStorage 에는 빼고 남긴다 */
-  try{
-    var cp=S;
-    if(S.patRelay){cp=JSON.parse(JSON.stringify(S));delete cp.patRelay}
-    localStorage.setItem('fdn.state',JSON.stringify(cp))
-  }catch(e){}
+  try{localStorage.setItem('fdn.state',JSON.stringify(S))}catch(e){}
   try{window.FamSync&&window.FamSync.changed&&window.FamSync.changed(S)}catch(e){}
   if(!opts||!opts.quiet)renderAll();
 }
@@ -3237,7 +3182,7 @@ function renderHeader(){
     return '<div class="f '+(m.id==='mom'?'m':m.id==='dad'?'d':'k')+'">'+FACE[m.id]+'</div>';
   }).join('');
   var me=meId(), mm=member(me);
-  /* 브랜드는 복호화된 데이터의 아이나 닉에서 — index.html 에 이름이 남지 않게 */
+  /* 브랜드는 로그인 뒤 받은 데이터의 아이나 닉에서 — index.html 에 이름이 남지 않게 */
   var bn=nick('kid')+'네',bt=$('#brandTop'),mb=$('#m4Brand');
   if(bt)bt.textContent=bn;
   if(mb)mb.textContent=bn;
@@ -3468,7 +3413,7 @@ function ddays(){
   var seed=(DATA.ddays||[]).filter(function(d){return (S.ddaysHidden||[]).indexOf(d.id)<0});
   return seed.concat(S.ddays||[]).filter(function(d){return d.date}).sort(function(a,b){return dt(a.date)-dt(b.date)});
 }
-/* 기기 간 동기화 토큰이 이 브라우저에 있는지 (값은 보지 않고 존재만) */
+/* 가족 계정으로 로그인돼 있는지 */
 function hasSync(){try{return !!(window.FamSupa&&window.FamSupa.ready())}catch(e){return false}}
 function syncBadge(){
   var el=$('#syncBadge');if(!el)return;
@@ -4163,7 +4108,7 @@ function renderMsg(){
   var sy=$('#msgSync');
   if(sy){
     if(hasSync()){sy.innerHTML='';sy.style.display='none'}
-    else if(canManage()){sy.innerHTML='⚠️ 동기화 토큰이 없어 이 기기에만 저장돼요 — ⚙️ 설정에서 GitHub 토큰을 넣으면 거실 태블릿에서도 보여요.';sy.style.display='block'}
+    else if(canManage()){sy.innerHTML='⚠️ 로그인이 풀려 이 기기에만 저장돼요 — 새로고침한 뒤 다시 로그인해 주세요.';sy.style.display='block'}
     else{sy.innerHTML='';sy.style.display='none'}
   }
 }
@@ -4619,7 +4564,7 @@ function openDocOrigin(kind){
 }
 function mediaBody(kind){
   var map={plan:'pdf',meal:'meal',weblis:'weblis'};
-  if(!MEDIA)return '<div class="vmsg3">원본을 복호화하는 중…</div>';
+  if(!MEDIA)return '<div class="vmsg3">원본을 불러오는 중…</div>';
   var list=MEDIA[map[kind]]||[];
   if(!list.length)return docTable(kind);
   var html=list.map(function(m){
@@ -5769,7 +5714,7 @@ function m4MsgList(){
       '<p>'+esc(x.text)+'</p></div></div>';
   }).join('')||'<div class="m4-empty">아직 메시지가 없어요.<br>아래에 남겨 보세요.</div>';
   if(ms.length===0||!hasSync()){
-    box.innerHTML+=(!hasSync()&&canManage())?'<div class="msgsync">⚠️ 이 기기에만 저장 중 — ⚙️ 설정에서 GitHub 토큰을 넣으면 다른 기기에서도 보여요.</div>':'';
+    box.innerHTML+=(!hasSync()&&canManage())?'<div class="msgsync">⚠️ 이 기기에만 저장 중 — 새로고침한 뒤 다시 로그인해 주세요.</div>':'';
   }
 }
 function m4Kid(){
@@ -5953,7 +5898,7 @@ function m4MsgSend(){
   if(!t){toast('메시지를 적어 주세요');return}
   S.messages=(S.messages||[]).concat([{id:uid(),from:meId(),to:'fam',text:t,at:new Date().toISOString()}]);
   el.value='';save();
-  toast(hasSync()?'메시지를 남겼어요 — 다른 기기와 함께 보여요':'메시지를 이 기기에만 저장했어요 · ⚙️ 설정에서 GitHub 토큰을 넣어 주세요');
+  toast(hasSync()?'메시지를 남겼어요 — 다른 기기와 함께 보여요':'메시지를 이 기기에만 저장했어요 · 새로고침한 뒤 다시 로그인해 주세요');
 }
 
 /* ---------- 공개 API ---------- */
@@ -5969,8 +5914,8 @@ window.FamUI={
     }catch(e){console.error('mount',e)}
   },
   refresh:function(state){S=state;norm();try{renderAll()}catch(e){console.error('refresh',e)}},
-  /* 데이터·상태를 통째로 받아 다시 그린다 — 셸이 새 data.enc.json 을 받았을 때 (2026-12-08) */
-  refreshData:function(data,state){DATA=data;S=state;norm();try{renderAll();tick()}catch(e){console.error('refreshData',e)}},
+  /* 데이터·상태를 통째로 받아 다시 그린다 — 셸이 새 생성 데이터를 받았을 때. 원본 사진도 다시 받게 한다 */
+  refreshData:function(data,state){DATA=data;MEDIA=null;MEDIAERR=false;S=state;norm();try{renderAll();tick()}catch(e){console.error('refreshData',e)}},
   data:function(){return DATA},
   state:function(){return S},
   _timer:timer
@@ -5989,130 +5934,27 @@ else wire();
 <script src="config.js"></script>
 <script src="supa-sync.js"></script>
 <script>
-/* ============ 잠금 · 복호화 · 다기기 동기화 ============
-   key.enc.json 의 슬롯(부모용 / 아이 태블릿용)으로 마스터키를 풀고,
-   데이터 3종은 그 마스터키로만 복호화한다. 저장소에는 PIN도 평문도 없다. */
+/* ============ 로그인 · 데이터 받기 · 다기기 동기화 ============
+   Supabase 가족 계정으로 로그인하면 바로 열린다. 이 저장소에는 가족 데이터가 없다.
+   생성 데이터(급식, 시간표, 날씨 등)는 family_feed, 사용자 입력은 나머지 family_ 테이블에서 받는다. */
 (function(){
   "use strict";
-  var REPO='du020202/family-dashboard', BRANCH='main';
-  /* next: 생성 데이터(읽기 전용)는 기존 사이트의 파일을 그대로 읽는다. 상태는 Supabase 로 간다. */
-  var DATA_PATH='/family-dashboard/data.enc.json', STATE_PATH='state.enc.json', MEDIA_PATH='/family-dashboard/media.enc.json', KEY_PATH='/family-dashboard/key.enc.json';
-  var ITER=100000;
-  /* next: 기존 사이트와 같은 주소(origin)를 쓰므로 저장 키를 fdn. 으로 분리해 서로 건드리지 않게 한다 */
-  var K_PIN='fdn.pin', K_REM='fdn.remember', K_PAT='fdn.pat', K_STATE='fdn.state', K_AT='fdn.localAt', K_SYNC='fdn.syncedAt', K_ROLE='fdn.role';
+  /* 기존 사이트와 같은 주소(origin)를 쓰므로 저장 키를 fdn. 으로 분리해 서로 건드리지 않게 한다 */
+  var K_STATE='fdn.state', K_AT='fdn.localAt', K_SYNC='fdn.syncedAt';
   var $=function(id){return document.getElementById(id)};
-  var S={mk:null,role:null,mounted:false,fails:0,lockUntil:0,seq:0,typedAt:0};
-  var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
+  var S={open:false,role:null};
+  var state=null, feedSig=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
-  /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='__next';   /* next: 기존 사이트의 ui.txt 자동 새로고침은 쓰지 않는다 */
-  var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
   function toast(m){try{window.FamToast(m)}catch(e){}}
   function pill(m,bad){var p=$('syncPill2');if(!p)return;p.textContent=m;p.className='syncpill2 on'+(bad?' bad':'');clearTimeout(p._t);p._t=setTimeout(function(){p.className='syncpill2'},3000)}
   function syncState(msg,bad){var el=$('syncState2');if(!el)return;el.textContent=msg;el.className='syncstate2'+(bad?' bad':'')}
+  function persistState(st){lsSet(K_STATE,JSON.stringify(st))}
+  function ready(){return !!(window.FamSupa&&window.FamSupa.ready())}
+  function isDirty(){return (ls(K_AT)||'')!==(ls(K_SYNC)||'')}
 
-  /* ---- base64 / utf8 ---- */
-  function abToB64(buf){var b=new Uint8Array(buf),s='',i;for(i=0;i<b.length;i+=0x8000){s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000))}return btoa(s)}
-  function b64ToBuf(s){var bin=atob(s),a=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer}
-  function utf8(s){return new TextEncoder().encode(s)}
-  function unutf8(b){return new TextDecoder().decode(b)}
-
-  /* ---- AES-GCM 256 / PBKDF2 100k ---- */
-  function hasCrypto(){return !!(window.crypto&&window.crypto.subtle&&window.crypto.subtle.importKey&&window.isSecureContext!==false)}
-  function derive(pin,salt){
-    return crypto.subtle.importKey('raw',utf8(pin),{name:'PBKDF2'},false,['deriveKey']).then(function(k){
-      return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITER,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-    });
-  }
-  function importMk(buf){return crypto.subtle.importKey('raw',new Uint8Array(buf),{name:'AES-GCM'},false,['encrypt','decrypt'])}
-  /* 마스터키로 암호화된 데이터 봉투 */
-  function decEnv(env,key){
-    if(!env||!env.iv||!env.ct) return Promise.reject(new Error('형식이 맞지 않습니다'));
-    return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(env.iv))},key,b64ToBuf(env.ct))
-      .then(function(pt){return JSON.parse(unutf8(pt))});
-  }
-  function encJson(obj,key){
-    var iv=crypto.getRandomValues(new Uint8Array(12));
-    return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,utf8(JSON.stringify(obj)))
-      .then(function(ct){return {v:2,iv:abToB64(iv.buffer),ct:abToB64(ct)}});
-  }
-  /* 키 슬롯 하나: PIN → PBKDF2 → 슬롯 풀기 → 마스터키 + 역할 */
-  function openSlot(slot,pin){
-    if(!slot||!slot.salt||!slot.iv||!slot.ct) return Promise.reject(new Error('slot'));
-    return derive(pin,b64ToBuf(slot.salt)).then(function(k){
-      return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(slot.iv))},k,b64ToBuf(slot.ct));
-    }).then(function(pt){
-      var o=JSON.parse(unutf8(pt));
-      var key=o.role||slot.role||'mom';
-      return importMk(b64ToBuf(o.mk)).then(function(key2){return {key:key2,role:key}});
-    });
-  }
-  function openAnySlot(kj,pin){
-    var slots=(kj&&kj.slots)||[];
-    var p=Promise.resolve(null);
-    slots.forEach(function(slot){
-      p=p.then(function(found){
-        if(found) return found;
-        return openSlot(slot,pin).then(function(v){return v},function(){return null});
-      });
-    });
-    return p;
-  }
-
-  /* ---- fetch ---- */
-  function fetchJson(path){
-    return fetch(path+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error(path+' HTTP '+r.status);
-      return r.json();
-    });
-  }
-  /* 상태 파일 읽기 — 토큰이 있으면 GitHub Contents API(CDN 지연 없음)를 먼저, 실패하면 Pages 파일로.
-     토큰이 없으면 Pages 파일을 캐시 없이 당겨온다. */
-  function contentsJson(j){
-    if(!j||!j.content) throw new Error('api 내용 없음');
-    var bin=atob(String(j.content).replace(/[\r\n]/g,''));
-    var a=new Uint8Array(bin.length),i;
-    for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
-    return JSON.parse(unutf8(a.buffer));
-  }
-  /* Contents API 로 state.enc.json 봉투 읽기 — auth 를 주면 그 토큰을, 없으면 공개 읽기 */
-  function apiState(auth){
-    var h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-    if(auth) h['Authorization']='Bearer '+auth;
-    return fetch(api(STATE_PATH)+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:h}).then(function(r){
-      if(r.status===401) throw new Error('토큰이 올바르지 않습니다 (401)');
-      if(r.status===403) throw new Error('이 토큰에 저장소 권한이 없어요 (403)');
-      if(!r.ok) throw new Error('api HTTP '+r.status);
-      return r.json();
-    }).then(contentsJson);
-  }
-  function readStateEnv(){
-    if(!getPat()) return fetchJson(STATE_PATH);
-    return apiState(getPat()).catch(function(){ return fetchJson(STATE_PATH) });
-  }
-  /* Pages CDN 캐시를 건너뛰는 읽기 — API(토큰 없이 공개 조회) → 실패하면 Pages 파일을 캐시 무시하고 */
-  function readStateEnvFresh(){
-    var p=apiState(getPat()||null);
-    if(getPat()) p=p.catch(function(){ return apiState(null) });
-    return p.catch(function(){
-      return fetch(STATE_PATH+'?t='+Date.now(),{cache:'reload'}).then(function(r){
-        if(!r.ok) throw new Error(STATE_PATH+' HTTP '+r.status);
-        return r.json();
-      });
-    });
-  }
-  /* 상태를 localStorage 에 남길 때는 임시 전달 토큰(patRelay)을 빼고 남긴다 — 기기에 토큰이 굳지 않게 */
-  function persistState(st){
-    var copy=st;
-    if(st&&st.patRelay){copy=JSON.parse(JSON.stringify(st));delete copy.patRelay}
-    lsSet(K_STATE,JSON.stringify(copy));
-  }
-
-  /* ---- 기본 상태 (state.enc.json 이 없을 때) ---- */
   function defaultState(){
     return {v:1,updatedAt:new Date().toISOString(),device:'새 기기',theme:null,nightAuto:true,
       todos:{mom:[],dad:[],kid:[]},routine:{morning:[],after:[]},
@@ -6120,24 +5962,10 @@ else wire();
       dinner:'',snack:'',prep:[],timetableImg:null,mealImg:null};
   }
 
-  /* ---- GitHub Contents API ---- */
-  function ghHeaders(){var h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};var p=getPat();if(p)h['Authorization']='Bearer '+p;return h}
-  /* next: GitHub 토큰 대신 Supabase 로그인 여부로 '동기화 가능'을 판단한다 */
-  function getPat(){return (window.FamSupa&&window.FamSupa.ready())?'supabase-session':''}
-  function api(path){return 'https://api.github.com/repos/'+REPO+'/contents/'+path}
-  function ghSha(path){
-    return fetch(api(path)+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:ghHeaders()}).then(function(r){
-      if(r.status===404) return null;
-      if(r.status===401||r.status===403) throw new Error('토큰 권한이 없습니다 (HTTP '+r.status+')');
-      if(!r.ok) throw new Error('sha 조회 실패 ('+r.status+')');
-      return r.json().then(function(j){return j.sha});
-    });
-  }
   /* next: 바뀐 행만 Supabase 에 저장한다 (supa-sync.js) */
   function pushState(){
-    if(!S.mk||!state) return Promise.resolve(false);
-    if(!getPat()){syncState('로그인이 필요합니다 - 지금은 이 기기에만 저장됩니다',true);return Promise.resolve(false)}
-    delete state.patRelay;
+    if(!S.open||!state) return Promise.resolve(false);
+    if(!ready()){syncState('로그인이 필요합니다 - 지금은 이 기기에만 저장됩니다',true);return Promise.resolve(false)}
     var at=state.updatedAt||new Date().toISOString();
     pill('저장 중…');
     return window.FamSupa.push(state).then(function(res){
@@ -6173,12 +6001,11 @@ else wire();
      지금 받을 수 없으면 pullAgain 에 표시해 두고, 받기나 저장이 끝난 뒤 다시 받는다 */
   var pullBusy=false, pullAgain=false, liveTimer=null, lastPullAt=0;
   function pullState(quiet){
-    if(!S.mk||!getPat()) return Promise.resolve(false);
+    if(!S.open||!ready()) return Promise.resolve(false);
     if(pushBusy||pullBusy){ pullAgain=true; return Promise.resolve(false); }
     var at0=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
     if(at0&&at0!==syncedAt){ pullAgain=true; queuePush(); return Promise.resolve(false); }   /* 올리지 못한 변경이 먼저 */
-    var mk0=S.mk;
-    function current(){return S.mk===mk0&&!pushBusy&&(ls(K_AT)||'')===at0}   /* 받는 사이 이 기기에서 바꾸지 않았는가 */
+    function current(){return !pushBusy&&(ls(K_AT)||'')===at0}   /* 받는 사이 이 기기에서 바꾸지 않았는가 */
     pullBusy=true;
     return window.FamSupa.pull(state,false,current).then(function(rem){
       lastPullAt=Date.now();
@@ -6201,55 +6028,10 @@ else wire();
   function liveKick(ms){
     clearTimeout(liveTimer);
     liveTimer=setTimeout(function(){
-      if(!S.mk) return;
+      if(!S.open) return;
       if(document.querySelector('.sheet3.on,.sheet2.on')) return liveKick(2000);
       pullState(true);
     },ms||300);
-  }
-  /* (아래 두 함수는 기존 GitHub 저장 방식 - next 에서는 호출하지 않는다) */
-  function pushStateGitHub(){
-    if(!S.mk||!state) return Promise.resolve(false);
-    if(!getPat()){syncState('토큰 없음 — 지금은 이 기기에만 저장됩니다',true);return Promise.resolve(false)}
-    var env, content;
-    stripRelay(state);                       /* 만료된 임시 전달 데이터는 조용히 제거 */
-    var body=JSON.parse(JSON.stringify(state));
-    stripRelay(body);
-    body.updatedAt=new Date().toISOString();
-    body.device=state.device||deviceName();
-    state.updatedAt=body.updatedAt;
-    pill('저장 중…');
-    return encJson(body,S.mk).then(function(e){
-      env=e; content=abToB64(utf8(JSON.stringify(env)));
-      return ghSha(STATE_PATH);
-    }).then(function(sha){
-      var payload={message:'state: 가족 대시보드 변경 '+new Date().toISOString().slice(0,16),content:content,branch:BRANCH};
-      if(sha) payload.sha=sha;
-      return fetch(api(STATE_PATH),{method:'PUT',cache:'no-store',headers:ghHeaders(),body:JSON.stringify(payload)});
-    }).then(function(r){
-      if(r.status===409) throw {conflict:true};
-      if(!r.ok) return r.json().catch(function(){return{}}).then(function(j){throw new Error((j&&j.message)||('HTTP '+r.status))});
-      lsSet(K_AT,state.updatedAt); lsSet(K_SYNC,state.updatedAt);
-      persistState(state);
-      pill('GitHub에 저장됨 ✓');
-      syncState('GitHub에 저장됨 ✓ ('+new Date().toLocaleTimeString('ko-KR')+')');
-      try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
-      return true;
-    }).catch(function(err){
-      if(err&&err.conflict){return ghSha(STATE_PATH).then(function(sha){
-        var payload={message:'state: 가족 대시보드 변경 '+new Date().toISOString().slice(0,16),content:content,branch:BRANCH};
-        if(sha) payload.sha=sha;
-        return fetch(api(STATE_PATH),{method:'PUT',cache:'no-store',headers:ghHeaders(),body:JSON.stringify(payload)});
-      }).then(function(r){
-        if(!r.ok) throw new Error('HTTP '+r.status);
-        lsSet(K_AT,state.updatedAt);lsSet(K_SYNC,state.updatedAt);
-        pill('GitHub에 저장됨 ✓');try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
-        return true;
-      })}
-      pill('저장 실패 · 이 기기에 보관',true);
-      try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
-      syncState('저장 실패: '+((err&&err.message)||err)+' — 변경은 이 기기에 남아 있어요.',true);
-      return false;
-    });
   }
   function queuePush(){
     if(pushBusy){pushNext=true;return}
@@ -6261,43 +6043,9 @@ else wire();
       if(ok&&pullAgain){pullAgain=false;liveKick()}
     });
   }
-  function pullStateGitHub(quiet){
-    if(!S.mk) return Promise.resolve(false);
-    return readStateEnv().then(function(env){return decEnv(env,S.mk)}).then(function(rem){
-      if(!rem||!rem.updatedAt) return false;
-      /* 만료된 임시 전달 토큰은 쓰지 않고, 토큰이 있는 기기라면 원경에서도 한 번 지운다(조용히) */
-      if(stripRelay(rem)&&getPat()&&!relayCleanPushed){
-        relayCleanPushed=true;
-        setTimeout(function(){queuePush()},0);
-      }
-      var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
-      var dirty=(localAt&&localAt!==syncedAt);
-      if(dirty&&localAt>rem.updatedAt){
-        if(!quiet) toast('이 기기의 변경을 먼저 저장할게요');
-        if(getPat()) queuePush();
-        return false;
-      }
-      if(rem.updatedAt>((state&&state.updatedAt)||'')){
-        var before=((state&&state.messages)||[]).length;
-        state=rem; persistState(state); lsSet(K_AT,rem.updatedAt); lsSet(K_SYNC,rem.updatedAt);
-        if(window.FamUI) window.FamUI.refresh(state);
-        var added=((rem.messages||[]).length)-before;
-        if(added>0) toast('가족 메시지 '+added+'개가 도착했어요');
-        else if(!quiet) toast('다른 기기에서 바뀐 내용을 받았어요');
-        return true;
-      }
-      return false;
-    }).catch(function(){return false});
-  }
 
-  /* ---- 미디어(원본 이미지) 지연 복호화 ---- */
-  window.FamMedia={
-    load:function(){
-      if(mediaCache) return Promise.resolve(mediaCache);
-      if(!S.mk) return Promise.reject(new Error('잠금 상태'));
-      return fetchJson(MEDIA_PATH).then(function(env){return decEnv(env,S.mk)}).then(function(m){mediaCache=m;return m});
-    }
-  };
+  /* ---- 원본 이미지는 볼 때만 받는다 ---- */
+  window.FamMedia={load:function(){return window.FamSupa.media()}};
 
   /* ---- 화면 ---- */
   function deviceName(){
@@ -6307,148 +6055,63 @@ else wire();
     if(/Android/i.test(ua)) return '안드로이드 폰';
     return '브라우저';
   }
-  function setBusy(on,label){var b=$('unlockBtn');if(b){b.disabled=!!on;b.textContent=on?(label||'여는 중…'):'열기'}}
   function showErr(m){var e=$('lockErr');if(e)e.textContent=m||''}
-  function applyRole(role){
-    S.role=role||'mom';
-    try{document.documentElement.setAttribute('data-role',S.role)}catch(e){}
-  }
-  function lockUI(msg){
-    clearTimeout(liveTimer);pullAgain=false;
-    try{window.FamSupa.unwatch()}catch(e){}
-    S.mk=null;S.role=null;S.mounted=false;mediaCache=null;state=null;S.typedAt=0;S.seq++;submitting=false;
-    try{document.documentElement.removeAttribute('data-role')}catch(e){}
-    var app=document.querySelector('.app');if(app)app.hidden=true;
-    var lock=$('lock');if(lock)lock.classList.remove('off');
-    var pi=$('pinInput');if(pi)pi.value='';
-    showErr(msg||'');setBusy(false);
-    var sub=$('lockSub');if(sub)sub.textContent='가족 대시보드 · 비밀번호를 입력하면 열립니다';
-    setTimeout(function(){try{if(pi)pi.focus()}catch(e){}},120);
-  }
-  function mount(d,st,role){
-    data=d;state=st;state.device=state.device||deviceName();
-    applyRole(role);
-    var app=document.querySelector('.app');if(app)app.hidden=false;
-    var lock=$('lock');if(lock)lock.classList.add('off');
-    if(!S.mounted){window.FamUI.mount(data,state);S.mounted=true}
-    else if(window.FamUI.refreshData) window.FamUI.refreshData(data,state);
-    else window.FamUI.refresh(state);
-    var dh=$('deviceHint2');if(dh)dh.textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
-    updateRelayUI();
+  function lockSub(m){var e=$('lockSub');if(e)e.textContent='가족 대시보드 · '+m}
+  function mount(d){
+    state.device=state.device||deviceName();
+    if(!S.open){
+      S.open=true;
+      try{document.documentElement.setAttribute('data-role',S.role)}catch(e){}
+      var app=document.querySelector('.app');if(app)app.hidden=false;
+      var lock=$('lock');if(lock)lock.classList.add('off');
+      window.FamUI.mount(d,state);
+    }
+    else window.FamUI.refreshData(d,state);
+    var dh=$('deviceHint2');if(dh)dh.textContent='이 기기: '+deviceName();
   }
 
-  /* ---- 새 데이터·새 화면 자동 반영 (2026-12-08) ----
-     기기를 켜 둔 채로 두면 처음 연 화면(index.html)과 데이터(data.enc.json)가 그대로 남아
-     새로 만든 칸이 안 보이거나 도서관 값이 어제 것으로 남는다. 5분마다 확인해서
-     ① 데이터 암호문이 바뀌었으면 바로 다시 그리고 ② 화면(빌드)이 새것이면 한가할 때 새로고침한다. */
+  /* 켜 둔 기기에서도 새 급식·날씨·도서관 값이 보이게, 바뀐 것이 있을 때만 받아서 다시 그린다 */
   var lastFullChk=0;
   function refreshDataIfChanged(){
-    if(!S.mk) return Promise.resolve(false);
+    if(!S.open) return Promise.resolve(false);
     var ae=document.activeElement;
     if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return Promise.resolve(false);   /* 쓰는 중이면 건너뛴다 */
     if(document.querySelector('.sheet3.on,.sheet2.on,.viewer3.on')) return Promise.resolve(false);   /* 시트·보기 중에도 건너뛴다 */
-    return fetchJson(DATA_PATH).then(function(env){
-      if(env.ct===dataCt) return false;
-      return decEnv(env,S.mk).then(function(d){
-        dataCt=env.ct; data=d; mount(d,state,S.role); return true;
-      });
+    return window.FamSupa.feed(feedSig).then(function(f){
+      if(!f||!f.data.family) return false;
+      feedSig=f.sig; mount(f.data); return true;
     }).catch(function(){return false});
   }
-  /* 지금 쓰는 중인지 — 타이머·시트·보기·입력 중이면 새로고침하지 않는다 */
-  function canReload(){
-    try{ if(window.FamUI&&FamUI._timer&&FamUI._timer.running) return false; }catch(e){ return false; }
-    var ids=['setSheet','sheetApp','viewer'], i, el;
-    for(i=0;i<ids.length;i++){ el=$(ids[i]); if(el&&el.classList.contains('on')) return false; }
-    var ae=document.activeElement;
-    if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
-    return true;
-  }
-  /* 원격 ui.txt 의 빌드 번호가 지금 화면보다 새것일 때만(newBuild > BUILD) 새로고침한다 —
-     CDN 에 옛값이 남아 있어도 되돌아가며 무한 새로고침하지 않도록 한 빌드당 한 번만 한다. */
-  function checkBuild(){
-    if(buildBusy||!BUILD||BUILD.indexOf('__')===0) return;
-    buildBusy=true;
-    fetch('ui.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
-      buildBusy=false;
-      t=(t||'').trim();
-      if(/^\d{14}$/.test(t)&&/^\d{14}$/.test(BUILD)&&t>BUILD) newBuild=t;
-      if(newBuild) tryBuildReload();
-    },function(){buildBusy=false});
-  }
-  function tryBuildReload(){
-    if(!newBuild||!canReload()) return;    /* 쓰는 중이면 다음 확인 때 다시 */
-    try{
-      if(sessionStorage.getItem('fd.reloadFor')===newBuild) return;
-      sessionStorage.setItem('fd.reloadFor',newBuild);
-    }catch(e){}
-    setTimeout(function(){ location.reload(); },1200);
-  }
   function periodicCheck(force){
-    if(!S.mk) return;
+    if(!S.open) return;
     var now=Date.now();
     if(!force&&now-lastFullChk<60000) return;
     lastFullChk=now;
     refreshDataIfChanged();
-    checkBuild();
   }
 
-  /* ---- 잠금 해제 ----
-     opts.ui=true 면 버튼을 잠그고 오류를 화면에 보여 준다(확인 버튼·Enter).
-     PIN 입력 중 자동 시도는 opts 없이 조용히 돌고, 6자리를 다 채워도 틀리면 badpin 으로 알린다. */
-  function unlock(pin,opts){
-    opts=opts||{};
-    var my=++S.seq;
-    var R=function(o){o.ok=!!o.ok;o.seq=my;return o};
-    if(S.mk) return Promise.resolve(R({ok:true,role:S.role}));
-    /* 기기에 기억된 비밀번호로 자동으로 열던 중이라도, 사용자가 직접 입력을 시작했으면
-       자동 열기를 물러나게 한다(입력한 비밀번호·모드가 이긴다). */
-    if(opts.auto&&S.typedAt) return Promise.resolve(R({ok:false,kind:'stale'}));
-    if(!hasCrypto()){
-      var m='이 브라우저에서는 암호화를 쓸 수 없습니다 (https 필요)';
-      if(opts.ui)showErr(m);
-      return Promise.resolve(R({ok:false,kind:'error',msg:m}));
-    }
-    if(Date.now()<S.lockUntil){
-      var w='잠시 후 다시 시도해 주세요 ('+Math.ceil((S.lockUntil-Date.now())/1000)+'초)';
-      if(opts.ui)showErr(w);
-      return Promise.resolve(R({ok:false,kind:'locked',msg:w}));
-    }
-    var local=null;
-    try{local=JSON.parse(ls(K_STATE)||'null')}catch(e){}
-    return fetchJson(KEY_PATH).then(function(kj){return openAnySlot(kj,pin)}).then(function(slot){
-      if(my!==S.seq) return R({ok:false,kind:'stale'});
-      if(!slot) return R({ok:false,kind:'badpin'});
-      var mk=slot.key, role=slot.role;
-      return fetchJson(DATA_PATH).then(function(env){dataCt=env.ct;return decEnv(env,mk)}).then(function(d){
-        /* next: 상태는 Supabase 에서 받는다. 화면 권한(역할)도 로그인한 계정을 따른다 */
-        return window.FamSupa.open(defaultState()).then(function(o){role=o.role;return o.state}).then(function(rem){
-          if(my!==S.seq) return R({ok:false,kind:'stale'});
-          if(opts.auto&&S.typedAt) return R({ok:false,kind:'stale'});
-          var st=rem||defaultState();
-          stripRelay(st);
-          var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
-          var dirty=(localAt&&localAt!==syncedAt);
-          if(local&&dirty&&(local.updatedAt||'')>(st.updatedAt||'')) st=local;
-          S.mk=mk;S.role=role;
-          var rem_ck=$('rememberChk')?!!$('rememberChk').checked:(ls(K_REM)!=='0');
-          lsSet(K_REM,rem_ck?'1':'0');
-          if(rem_ck) lsSet(K_PIN,pin); else lsDel(K_PIN);
-          lsSet(K_ROLE,role);
-          persistState(st);
-          lsSet(K_AT,st.updatedAt||''); lsSet(K_SYNC,(rem&&rem.updatedAt)||st.updatedAt||'');
-          mount(d,st,role);
-          S.fails=0;
-          if(getPat()){ if(dirty&&ls(K_AT)) queuePush(); setTimeout(function(){pullState(true)},1200); window.FamSupa.watch(function(){liveKick()}); }
-          setTimeout(function(){periodicCheck(true)},15000);   /* 배포된 새 데이터·새 화면 확인 */
-          return R({ok:true,role:role});
-        });
+  /* ---- 열기: 로그인 확인 -> 상태 받기 -> 생성 데이터 받기 -> 그리기 ----
+     실패하면 이유를 보여 주고 30초 뒤 스스로 다시 시도한다 (정전 뒤 와이파이보다 먼저 켜진 액자 대비) */
+  var opening=false, retryTimer=null;
+  function start(){
+    if(opening||S.open) return;
+    opening=true;clearTimeout(retryTimer);
+    showErr('');lockSub('여는 중…');$('retryBtn').hidden=true;
+    Promise.resolve().then(function(){return window.FamSupa.open(defaultState())}).then(function(o){
+      return window.FamSupa.feed().then(function(f){
+        if(!f.data.family) throw new Error('아직 옮겨진 가족 데이터가 없습니다. PC에서 초기 이관을 먼저 실행해 주세요.');
+        state=o.state;S.role=o.role;feedSig=f.sig;
+        persistState(state);lsSet(K_AT,state.updatedAt);lsSet(K_SYNC,state.updatedAt);
+        mount(f.data);
+        opening=false;
+        window.FamSupa.watch(function(){liveKick()});
       });
     }).catch(function(err){
-      if(my!==S.seq) return R({ok:false,kind:'stale'});
+      opening=false;
       var msg=String((err&&err.message)||err);
-      if(/HTTP 404/.test(msg)) msg='데이터 파일을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
-      else if(/HTTP/.test(msg)) msg='여는 중 오류: '+msg;
-      return R({ok:false,kind:'error',msg:msg});
+      if(/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg='인터넷에 연결되지 않았습니다.';
+      lockSub('열지 못했습니다');showErr(msg);$('retryBtn').hidden=false;
+      retryTimer=setTimeout(start,30000);
     });
   }
 
@@ -6458,317 +6121,100 @@ else wire();
       state=st;
       persistState(st);
       lsSet(K_AT,st.updatedAt||new Date().toISOString());
-      if(getPat()) queuePush();
+      if(ready()) queuePush();
       else syncState('로그인이 필요합니다 - 지금은 이 기기에만 저장됩니다',true);
     },
-    pushNow:function(){ if(!S.mk) return toast('먼저 잠금을 풀어 주세요'); queuePush(); },
+    pushNow:function(){ if(S.open) queuePush(); },
     pullNow:function(){
-      if(!S.mk) return toast('먼저 잠금을 풀어 주세요'), Promise.resolve(false);
-      /* ↻ 새로고침 — 토큰 없이도 읽기는 당겨온다. 올리지 못한 이 기기 변경이 있으면 그 사실을 알린다.
-         급식·날씨·도서관 같은 데이터(data.enc.json)도 함께 새로 받는다 (2026-12-08). */
+      if(!S.open) return Promise.resolve(false);
+      /* ↻ 새로고침 — 급식·날씨·도서관 같은 생성 데이터도 함께 새로 받는다 */
       return pullState(false).then(function(ok){
         return refreshDataIfChanged().then(function(changed){
           if(changed){ toast('최신 내용으로 새로 고쳤어요'); return true; }
           if(ok) return ok;
-          var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
-          var dirty=!!(localAt&&syncedAt&&localAt!==syncedAt);
-          if(dirty&&!getPat()) toast('이 기기의 변경은 토큰이 없어 못 올렸어요 — ⚙️ 설정에서 토큰을 넣어 주세요');
-          else if(dirty) toast('내 변경을 먼저 올렸어요 · 잠시 뒤 다시 눌러 주세요');
+          if(isDirty()) toast('내 변경을 먼저 올렸어요 · 잠시 뒤 다시 눌러 주세요');
           else toast('이미 최신 상태예요');
           return ok;
         });
       });
     },
-    /* 탭 전환·백그라운드 복귀용 — 쿨다운(기본 5초) 안의 연속 호출은 건어뛴다 */
+    /* 탭 전환·백그라운드 복귀용 — 쿨다운(기본 5초) 안의 연속 호출은 건너뛴다 */
     pullAuto:function(ms){
-      if(!S.mk) return Promise.resolve(false);
+      if(!S.open) return Promise.resolve(false);
       var now=Date.now(), cd=ms||5000;
       if(now-lastAutoPullAt<cd) return Promise.resolve(false);
       lastAutoPullAt=now;
       return pullState(true);
     },
     role:function(){return S.role||null},
-    synced:function(){return !!getPat()}
+    synced:ready
   };
 
   /* ---- 설정 시트 ---- */
   function openSettings(){
     var s=$('setSheet');if(!s)return;
-    /* 아이 태블릿 모드에서도 동기화(토큰) 설정만 열 수 있다 — 나머지는 data-noset 으로 숨김 */
     s.classList.add('on');
-    $('patInput2').value='';
-    resetPatEye();
-    var pat=getPat();
-    syncState(pat?'로그인됨 - 변경이 자동으로 저장됩니다':'로그인이 필요합니다 - 지금은 이 기기에만 저장됩니다',!pat);
+    syncState(ready()?'로그인됨 - 변경이 자동으로 저장됩니다':'로그인이 필요합니다 - 지금은 이 기기에만 저장됩니다',!ready());
     if(state) $('nightAutoChk').checked=state.nightAuto!==false;
-    $('deviceHint2').textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
-    updateRelayUI();
   }
-  function closeSettings(){var s=$('setSheet');if(s)s.classList.remove('on');resetPatEye()}
-  /* GitHub 토큰 입력란 — 눈 아이콘으로 가리기 ↔ 보기 */
-  function setPatEye(shown){
-    var inp=$('patInput2'), btn=$('patEye2');
-    if(!inp||!btn) return;
-    shown=!!shown;
-    inp.type=shown?'text':'password';
-    btn.setAttribute('data-shown',shown?'1':'0');
-    btn.setAttribute('aria-pressed',shown?'true':'false');
-    btn.setAttribute('aria-label',shown?'토큰 가리기':'토큰 보기');
-    btn.setAttribute('title',shown?'토큰 가리기':'토큰 보기');
-  }
-  function resetPatEye(){setPatEye(false)}
-  function savePat(){
-    var v=String(($('patInput2')||{}).value||'').trim();
-    if(v.length<20){syncState('토큰이 너무 짧습니다. github_pat_… 전체를 붙여넣어 주세요.',true);return}
-    lsSet(K_PAT,v);
-    syncState('토큰 확인 중…');
-    fetch(api(STATE_PATH)+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:ghHeaders()}).then(function(r){
-      if(r.status===401) throw new Error('토큰이 올바르지 않습니다 (401)');
-      if(r.status===403) throw new Error('권한 부족 — Contents: Read and write 필요');
-      if(r.status!==200&&r.status!==404) throw new Error('HTTP '+r.status);
-      $('patInput2').value='';
-      resetPatEye();
-      syncState('토큰 확인됨 ✓ 이제 변경이 자동 저장됩니다');
-      toast('동기화 토큰 등록 완료 ✓');
-      updateRelayUI();
-      try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}   /* 동기화 배지도 바로 갱신 */
-      queuePush();
-    }).catch(function(err){lsDel(K_PAT);syncState('토큰 저장 실패: '+(err.message||err),true)});
-  }
+  function closeSettings(){var s=$('setSheet');if(s)s.classList.remove('on')}
 
-  /* ================= 토큰 원클릭 전달 (10분 임시) =================
-     보내는 기기:  settings → 원격 최신 state 병합 → state.patRelay={pat,expiresAt} → pushState
-                    (state.enc.json 전체가 S.mk 로 암호화되므로 저장소에는 암호문만 올라간다)
-     받는 기기:  settings → readStateEnvFresh → decEnv → patRelay 확인 → 토큰 검증 → 저장
-                    → 원격 state 에서 patRelay 삭제 → pushState(저장소에 토큰을 남기지 않음) */
-  var RELAY_MS=10*60*1000;
-  var relayCleanPushed=false;
-  function isParent(){return S.role==='mom'||S.role==='dad'}
-  function relayValid(r){return !!(r&&typeof r.pat==='string'&&r.pat.length>20&&typeof r.expiresAt==='number'&&r.expiresAt>Date.now())}
-  /* 만료된 patRelay 제거 — 제거했으면 true */
-  function stripRelay(o){
-    if(o&&o.patRelay&&!relayValid(o.patRelay)){delete o.patRelay;return true}
-    return false;
-  }
-  function relayPending(){return relayValid(state&&state.patRelay)}
-  function relayBusy(on){
-    ['patSend2','patTake2'].forEach(function(id){var b=$(id);if(b)b.disabled=!!on});
-  }
-  function updateRelayUI(){
-    var b=$('patSend2'),h=$('relayHint2'),pat=getPat();
-    if(b) b.style.display=(pat&&isParent())?'':'none';
-    if(!h) return;
-    h.className='hint2';
-    if(relayPending()){
-      var m=Math.max(1,Math.ceil((state.patRelay.expiresAt-Date.now())/60000));
-      h.innerHTML='전달 준비 중 — 남은 시간 약 '+m+'분. 다른 기기 설정에서 <b>[등록된 기기에서 토큰 가져오기]</b>를 누르세요.';
-      h.className='hint2 relayhint2 ok';
-    }else if(pat){
-      if(isParent()) h.innerHTML='이 기기의 토큰을 10분 동안 암호화된 상태 파일 안에 임시로 담아 다른 기기로 옮깁니다. 토큰 원문은 화면에 표시되지 않습니다.';
-      else h.innerHTML='아이 모드에서는 토큰을 다른 기기로 보낼 수 없어요.';
-    }else{
-      h.innerHTML='토큰이 있는 기기에서 <b>[다른 기기로 토큰 보내기]</b>를 먼저 누른 뒤, 여기를 한 번 누르면 됩니다. (10분 안에)';
-    }
-  }
-  /* 원격이 더 최신이면 이 기기 상태로 받아들인다(토큰 전달 전 병합) */
-  function adoptRemote(rem){
-    if(!rem||!rem.updatedAt) return false;
-    if((rem.updatedAt||'')>((state&&state.updatedAt)||'')){
-      state=rem;persistState(state);lsSet(K_AT,rem.updatedAt);lsSet(K_SYNC,rem.updatedAt);
-      try{window.FamUI&&window.FamUI.refresh(state)}catch(e){}
-      return true;
-    }
-    return false;
-  }
-  function sendPatRelay(){
-    if(!S.mk) return toast('먼저 잠금을 풀어 주세요');
-    var pat=getPat();
-    if(!pat){syncState('이 기기에 저장된 토큰이 없어요 — 먼저 위에서 토큰을 저장해 주세요.',true);return}
-    if(!isParent()){syncState('아이 모드에서는 토큰을 보낼 수 없어요 — 부모 화면에서 해 주세요.',true);return}
-    relayBusy(true);syncState('원격 최신 상태를 받아 병합하는 중…');
-    readStateEnvFresh().then(function(env){return decEnv(env,S.mk)},function(){return null}).then(function(rem){
-      adoptRemote(rem);
-      if(!state) throw new Error('상태를 읽지 못했습니다');
-      state.patRelay={pat:pat,expiresAt:Date.now()+RELAY_MS};
-      return pushState();
-    }).then(function(ok){
-      relayBusy(false);
-      if(!ok){syncState('전달 준비 실패 — 원격 저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.',true);updateRelayUI();return}
-      syncState('10분간 임시 전달 준비됨 — 다른 기기 설정에서 [가져오기]를 누르세요');
-      toast('10분간 임시 전달 준비됨');
-      updateRelayUI();
-    }).catch(function(err){
-      relayBusy(false);
-      syncState('전달 준비 실패: '+((err&&err.message)||err),true);
-      updateRelayUI();
+  /* 로그아웃하면 이 기기의 사본을 지우므로, 올리지 못한 변경을 먼저 올린다 */
+  function askSignOut(){
+    if(!confirm('이 기기에서 로그아웃할까요? 다시 쓰거나 다른 가족 계정으로 바꾸려면 이메일과 비밀번호가 필요합니다.')) return;
+    var p=(state&&isDirty())?window.FamSupa.push(state).then(function(r){return r.ok},function(){return false}):Promise.resolve(true);
+    p.then(function(ok){
+      if(!ok&&!confirm('아직 저장하지 못한 변경이 있습니다. 로그아웃하면 그 변경은 사라집니다. 그래도 로그아웃할까요?')) return;
+      window.FamSupa.signOut();
     });
   }
-  function takePatRelay(){
-    if(!S.mk) return toast('먼저 잠금을 풀어 주세요');
-    relayBusy(true);syncState('다른 기기가 보낸 토큰을 확인하는 중…');
-    var rem=null;
-    readStateEnvFresh().then(function(env){return decEnv(env,S.mk)}).then(function(r){
-      rem=r||null;
-      var rl=rem&&rem.patRelay;
-      if(!relayValid(rl)) throw {none:true};
-      var pat=rl.pat;
-      return apiState(pat).then(function(){return pat});   /* 저장소 접근 가능한 토큰인지 확인 */
-    }).then(function(pat){
-      if(!pat) throw {none:true};
-      lsSet(K_PAT,pat);                                    /* 토큰 원문은 화면에 표시하지 않는다 */
-      var base=(rem&&(rem.updatedAt||'')>((state&&state.updatedAt)||''))?rem:state;
-      if(base&&base!==state){state=base;lsSet(K_AT,state.updatedAt||new Date().toISOString());lsSet(K_SYNC,state.updatedAt||'')}
-      if(state) delete state.patRelay;                     /* 원격에서 임시 전달 데이터 제거 */
-      persistState(state);
-      try{window.FamUI&&window.FamUI.refresh(state)}catch(e){}
-      syncState('토큰 가져오기 완료 ✓ — 임시 전달 데이터를 지우는 중…');
-      return pushState().then(function(ok){
-        relayBusy(false);updateRelayUI();
-        if(!ok){syncState('토큰은 등록했어요. 다만 임시 전달 데이터 삭제는 실패했어요 — 10분 뒤 자동 만료됩니다.',true);return}
-        syncState('토큰 가져오기 완료 ✓ 이제 이 기기에서도 바로 저장됩니다');
-        toast('토큰 가져오기 완료 ✓');
-      });
-    }).catch(function(err){
-      relayBusy(false);updateRelayUI();
-      if(err&&err.none){
-        syncState('전달 중인 토큰이 없거나 만료됐어요. 토큰이 있는 기기에서 [다른 기기로 토큰 보내기]를 먼저 눌러 주세요.',true);
-      }else{
-        syncState('토큰 가져오기 실패: '+((err&&err.message)||err),true);
-      }
-    });
-  }
-
-  var submitting=false;
-  function badPinUI(){
-    S.fails++;
-    var pi=$('pinInput');
-    if(S.fails>=5){S.lockUntil=Date.now()+30000;S.fails=0;showErr('비밀번호가 계속 맞지 않아요. 30초 뒤 다시 시도해 주세요.')}
-    else showErr('비밀번호가 맞지 않습니다 ('+S.fails+'/5)');
-    if(pi){pi.value='';try{pi.focus()}catch(e){}}
-    lsDel(K_PIN);
-  }
-  function lockSub(msg){var s=$('lockSub');if(s)s.textContent=msg||'가족 대시보드 · 비밀번호를 입력하면 열립니다'}
-  function submitPin(){
-    if(submitting||S.mk)return;
-    var el=$('pinInput');var v=el?String(el.value).replace(/[^0-9]/g,''):'';
-    if(v.length<4){showErr('비밀번호 숫자를 입력해 주세요');return}
-    submitting=true;setBusy(true,'복호화 중');showErr('');lockSub('비밀번호 확인 중…');
-    unlock(v,{ui:true}).then(function(r){
-      submitting=false;setBusy(false);lockSub('');
-      if(r.ok) return;
-      if(r.kind==='badpin') badPinUI();
-      else if(r.kind!=='stale') showErr(r.msg||'');
-    });
-  }
-  /* 세 비밀번호(엄마·아빠 6자리, 아이 6자리)는 모두 6자리라 6자리를 채우면 바로 시도한다.
-     5자리에서 틀려도 다른 길이의 비밀번호일 수 있으니 조용히 기다린다. */
-  function autoTry(v){
-    lockSub('비밀번호 확인 중…');
-    unlock(v,{}).then(function(r){
-      if(r.seq!==S.seq) return;          /* 그 사이 새로 입력했으면 이 결과는 버린다 */
-      lockSub('');
-      if(r.ok) return;
-      var pi=$('pinInput');
-      if(r.kind==='badpin'){
-        if(v.length>=6){ if(pi&&String(pi.value)===v) badPinUI(); }
-      }else if(r.kind!=='stale'){ showErr(r.msg||''); }
-    });
-  }
-  /* 왼쪽 위 로고 5번 두드리면 잠금 화면으로 (겉으로 보이는 버튼 없음) */
+  /* 왼쪽 위 로고 5번 두드리면 계정 바꾸기 (겉으로 보이는 버튼 없음) */
   function wireBrand(){
     var el=document.querySelector('.brand');if(!el)return;
     var n=0,t=null;
     el.addEventListener('click',function(){
       n++;clearTimeout(t);
       t=setTimeout(function(){n=0},900);
-      if(n>=5){n=0;clearTimeout(t);if(S.mk)lockUI();}
+      if(n>=5){n=0;clearTimeout(t);if(S.open)askSignOut();}
     });
   }
   function wire(){
-    var pi=$('pinInput');
-    if(pi){
-      pi.addEventListener('input',function(){
-        var v=String(pi.value).replace(/[^0-9]/g,'').slice(0,12);pi.value=v;
-        S.typedAt=Date.now();      /* 직접 입력 시작 — 기억된 비밀번호 자동 열기는 취소된다 */
-        showErr('');
-        if(v.length===6) autoTry(v);
-      });
-      pi.addEventListener('keydown',function(e){if(e.key==='Enter')submitPin()});
-      /* 칸을 누르기만 해도 '사용자가 직접 열려고 한다'로 보고 기억된 자동 열기를 물러나게 한다 */
-      ['pointerdown', 'touchstart'].forEach(function(ev){
-        pi.addEventListener(ev, function(){ S.typedAt = Date.now(); if(!S.mk) lockSub(''); }, {passive: true});
-      });
-    }
-    var ub=$('unlockBtn');if(ub)ub.addEventListener('click',submitPin);
-    var fb=$('forgetBtn');if(fb)fb.addEventListener('click',function(){lsDel(K_PIN);lsDel(K_ROLE);showErr('');toast('이 기기에 기억된 비밀번호를 지웠습니다')});
-    var sb=$('syncBtn');if(sb)sb.addEventListener('click',openSettings);
-    var sbd=$('syncBadge');if(sbd)sbd.addEventListener('click',openSettings);
-    var lb=$('lockBtn');if(lb)lb.addEventListener('click',function(){lockUI()});
+    var on=function(id,f){var b=$(id);if(b)b.addEventListener('click',f)};
+    on('retryBtn',start);
+    on('syncBtn',openSettings);
+    on('syncBadge',openSettings);
+    on('lockBtn',askSignOut);
+    on('supaSignOut',askSignOut);
+    on('pushNow2',function(){window.FamSync.pushNow()});
+    on('pullNow2',function(){window.FamSync.pullNow()});
     var cls=document.querySelectorAll('[data-close2]');
     for(var i=0;i<cls.length;i++)cls[i].addEventListener('click',closeSettings);
-    var pe=$('patEye2');if(pe)pe.addEventListener('click',function(){setPatEye($('patInput2').type==='password')});
-    var ps=$('patSave2');if(ps)ps.addEventListener('click',savePat);
-    var pc=$('patClear2');if(pc)pc.addEventListener('click',function(){lsDel(K_PAT);syncState('토큰을 지웠습니다 — 이 기기에만 저장됩니다',true);toast('토큰을 지웠습니다');
-      updateRelayUI();
-      try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}});
-    var psd=$('patSend2');if(psd)psd.addEventListener('click',sendPatRelay);
-    var ptk=$('patTake2');if(ptk)ptk.addEventListener('click',takePatRelay);
-    var pn=$('pushNow2');if(pn)pn.addEventListener('click',function(){window.FamSync.pushNow()});
-    var pl=$('pullNow2');if(pl)pl.addEventListener('click',function(){window.FamSync.pullNow()});
-    var ln=$('lockNow2');if(ln)ln.addEventListener('click',function(){closeSettings();lockUI()});
-    var wl=$('wipeLocal2');if(wl)wl.addEventListener('click',function(){
-      if(!confirm('이 기기에 기억된 대시보드 데이터(비밀번호·토큰·최근 상태)를 지울까요? 저장소의 암호문은 그대로입니다.'))return;
-      [K_PIN,K_STATE,K_AT,K_SYNC,K_PAT,K_ROLE].forEach(function(k){lsDel(k)});
-      syncState('이 기기 기억을 지웠습니다',true);toast('이 기기 기억을 지웠습니다');
-    });
     var na=$('nightAutoChk');if(na)na.addEventListener('change',function(){
       if(!state)return;state.nightAuto=!!na.checked;
       try{window.FamUI.refresh(state)}catch(e){}
-      if(window.FamSync)window.FamSync.changed(state);
+      window.FamSync.changed(state);
     });
     wireBrand();
     document.addEventListener('visibilitychange',function(){
-      /* 앱으로 돌아오면(백그라운드 → 앞) 다른 기기의 변경을 한 번 당겨온다 — 토큰 없이도 가능한 읽기.
-         5초 쿨다운으로 화면 전환·알림 확인 때마다 반복 호출하지 않는다. */
-      if(document.hidden||!S.mk) return;
+      /* 앱으로 돌아오면(백그라운드 → 앞) 다른 기기의 변경을 한 번 당겨온다 */
+      if(document.hidden||!S.open) return;
       window.FamSync.pullAuto(5000);
-      periodicCheck();   /* 새 데이터·새 화면도 함께 확인 (60초 쿨다운) */
+      periodicCheck();   /* 새 생성 데이터도 함께 확인 (60초 쿨다운) */
     });
   }
 
   /* ---- 시작 ---- */
   function boot(){
+    /* 예전 판이 이 기기에 남긴 PIN·토큰을 지운다 */
+    ['fdn.pin','fdn.remember','fdn.pat','fdn.role'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
     wire();
-    var rem=ls(K_REM)!=='0';
-    var chk=$('rememberChk');if(chk)chk.checked=rem;
-    var saved=ls(K_PIN);
-    if(rem&&saved&&saved.length>=4){
-      lockSub('이 기기에서 자동으로 여는 중…');
-      /* 곧바로 열지 않고 잠깐 기다린다 — 부모가 그 사이 칸을 누르거나 입력하면 자동 열기는 취소된다. */
-      setTimeout(function(){
-        if(S.typedAt){
-          if(!S.mk)lockSub('');
-          try{if(!S.mk)$('pinInput').focus()}catch(e){}
-          return;
-        }
-        unlock(saved,{auto:true}).then(function(r){
-          if(r.ok) return;
-          if(r.seq!==S.seq||S.typedAt) return;   /* 사용자가 입력 중이면 자동 열기는 조용히 물러난다 */
-          if(r.kind==='badpin') lsDel(K_PIN);     /* 비밀번호를 바꾼 뒤 남은 옛 번호는 기억에서 지운다 */
-          lockSub('');
-          try{$('pinInput').focus()}catch(e){}
-        });
-      }, 700);
-    } else {
-      try{$('pinInput').focus()}catch(e){}
-    }
-    /* next: 실시간 연결 중이면 5분마다, 끊겨 있으면 60초마다 받는다. 올리지 못한 변경은 언제나 60초마다 다시 시도한다 */
+    start();
+    /* 실시간 연결 중이면 5분마다, 끊겨 있으면 60초마다 받는다. 올리지 못한 변경은 언제나 60초마다 다시 시도한다 */
     setInterval(function(){
-      if(!S.mk) return;
-      var dirty=(ls(K_AT)||'')!==(ls(K_SYNC)||'');
-      if(dirty||!window.FamSupa.live()||Date.now()-lastPullAt>290000) pullState(true);
+      if(!S.open) return;
+      if(isDirty()||!window.FamSupa.live()||Date.now()-lastPullAt>290000) pullState(true);
     },60000);
-    setInterval(periodicCheck,300000);   /* 5분마다: 새 데이터면 다시 그리고, 새 화면이면 한가할 때 새로고침 */
+    setInterval(periodicCheck,300000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
