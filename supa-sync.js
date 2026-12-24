@@ -22,6 +22,9 @@
   };
 
   var client = null, member = null, snap = null;
+  /* 올리기가 시작될 때마다 1 늘어난다. 받는 도중 올리기가 끼어들었는지 알아내는 데 쓴다 */
+  var pushGen = 0, pushing = 0;
+  var channel = null, live = false;
 
   function sb() {
     if (!client) {
@@ -233,24 +236,61 @@
     var next = toRows(S), prev = snap || emptyMaps(), rejected = [];
     var rd = /^\d{4}-\d{2}-\d{2}$/.test(str(S && S.routineDate)) ? S.routineDate : today();
     var p = Promise.resolve();
+    pushGen++; pushing++;
     TABLES.forEach(function (t) {
       p = p.then(function () { return syncTable(t, prev[t] || {}, next[t], rd); }).then(function (ok) {
         if (ok) { if (!snap) snap = emptyMaps(); snap[t] = next[t]; }
         else rejected.push(t);
       });
     });
-    return p.then(function () { saveSnap(); return { ok: true, rejected: rejected }; },
-      function (err) { saveSnap(); return { ok: false, msg: (err && err.message) || String(err) }; });
+    return p.then(function () { pushing--; saveSnap(); return { ok: true, rejected: rejected }; },
+      function (err) { pushing--; saveSnap(); return { ok: false, msg: (err && err.message) || String(err) }; });
   }
-  /* 서버 내용이 마지막으로 맞춘 것과 다르면 새 state 를, 같으면 null 을 돌려준다 */
-  function pull(base, force) {
+  /* 서버 내용이 마지막으로 맞춘 것과 다르면 새 state 를, 같으면 null 을 돌려준다.
+     받는 사이 올리기가 있었거나 accept() 가 false 면 결과를 버린다. 이때 snap 도 건드리지 않아야 한다.
+     화면에 반영하지 않은 행이 snap 에만 들어가면, 다음 push 가 그 행을 '지운 것'으로 보고 서버에서 삭제한다. */
+  function pull(base, force, accept) {
     if (!member) return Promise.resolve(null);
+    var gen = pushGen;
     return loadDb().then(function (db) {
+      if (pushing || gen !== pushGen || (accept && !accept())) return null;
       var S = fromDb(db, base), maps = toRows(S);
       if (!force && snap && stable(maps) === stable(snap)) return null;
       snap = maps; saveSnap();
       return S;
     });
+  }
+
+  /* ---------- 실시간 알림 ----------
+     알림은 '무언가 바뀌었다'는 신호로만 쓰고, 내용은 pull 로 다시 받는다 (RLS·정렬·합치기를 한 곳에서 처리).
+     서버가 테이블 구독을 확인해 준 뒤에만 live 로 본다. publication 에 테이블이 없으면 live 가 되지 않고
+     화면은 기존 60초 주기 받기로 계속 동작한다. */
+  function setLive(on, onLive) {
+    if (live === on) return;
+    live = on; showAccount();
+    if (on) onLive();
+  }
+  function watch(onChange) {
+    unwatch();
+    if (!member) return;
+    var ch = sb().channel('family-live');
+    channel = ch;
+    TABLES.forEach(function (t) {
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, function () { if (channel === ch) onChange(); });
+    });
+    ch.on('system', {}, function (p) {
+      if (channel !== ch || !p || p.extension !== 'postgres_changes') return;
+      if (p.status !== 'ok') console.warn('실시간 구독 실패:', p.message);
+      setLive(p.status === 'ok', onChange);   /* 끊겼다 다시 붙으면 그 사이 놓친 변경을 한 번 받는다 */
+    });
+    ch.subscribe(function (status) {
+      if (channel === ch && status !== 'SUBSCRIBED') setLive(false);
+    });
+  }
+  function unwatch() {
+    var ch = channel;
+    channel = null; setLive(false);
+    if (ch) sb().removeChannel(ch);
   }
 
   /* ---------- 로그인 ---------- */
@@ -291,7 +331,7 @@
   }
   function showAccount() {
     var el = document.getElementById('supaAcct');
-    if (el) el.textContent = member ? ('로그인: ' + member.display_name + ' (' + member.member_key + ')') : '로그인되지 않음';
+    if (el) el.textContent = member ? ('로그인: ' + member.display_name + ' (' + member.member_key + ')' + (live ? ' · 실시간 연결됨' : '')) : '로그인되지 않음';
   }
 
   /* 잠금 해제 때 한 번 부른다: 로그인 확인 -> 구성원 확인 -> (올리지 못한 변경 먼저 올림) -> 서버 상태 받기 */
@@ -330,7 +370,8 @@
   window.FamSupa = {
     ready: function () { return !!member; },
     member: function () { return member; },
-    open: open, push: push, pull: pull, signOut: signOut
+    open: open, push: push, pull: pull, signOut: signOut,
+    watch: watch, unwatch: unwatch, live: function () { return live; }
   };
 
   function wire() {
