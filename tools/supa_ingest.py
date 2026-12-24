@@ -1,12 +1,13 @@
 """auto_sync.py 에서 불러 쓰는 Supabase 전송 모듈 (표준 라이브러리만 사용).
 
-    from supa_ingest import write, read, upload
+    from supa_ingest import push_library, write, read, upload
 
 토큰은 코드에 적지 않고 환경변수 FAM_INGEST_TOKEN 에서 읽는다.
 실패하면 IngestError 를 던지므로 기존 GitHub 저장 단계와 따로 try 로 감싼다.
 """
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -73,3 +74,53 @@ def upload(path, data, content_type="application/octet-stream"):
     url = _call({"action": "upload_url", "path": path})["url"]
     _send(urllib.request.Request(url, data=data, method="PUT", headers={
         "content-type": content_type, "x-upsert": "true"}))
+
+
+# ---------- 도서관: data.enc.json 으로 암호화하기 직전의 DATA(dict) 를 그대로 넘긴다 ----------
+_LIB = {   # DATA 의 키 -> (테이블, {열: DATA 안의 이름}, 값이 없을 때 넣을 기본값)
+    "loans": ("lib_loans", {c: c for c in "t who lib loan due ext hold tags note".split()}, {"hold": False, "tags": []}),
+    "reserves": ("lib_reserves", {c: c for c in "t who lib rank queue ret arrived until tags note since".split()}, {"tags": []}),
+    "holds": ("lib_holds", {**{c: c for c in "t who lib status since until tags note".split()},
+                            "from_lib": "from", "to_lib": "to"}, {"tags": []}),
+    "logs": ("lib_logs", {c: c for c in "at tm kind t lib who st tags body".split()}, {"tags": []}),
+    "series": ("lib_series", {**{c: c for c in "name status max n vols gaps last loans".split()},
+                              "gap_note": "gapNote"}, {"vols": [], "gaps": []}),
+}
+
+
+def _value(v, default):
+    return default if v is None or v == "" else v
+
+
+def _book_key(b):
+    return b.get("key") or "t:" + re.sub(r"[^0-9a-z가-힣]", "", b.get("t") or "", flags=re.I).lower()
+
+
+def push_library(data):
+    """도서관 데이터 전체를 맞춘다. 제외, 읽음, 취소 요청 같은 사용자 입력은 건드리지 않는다.
+    빈 목록은 보내지 않으므로, 목록이 정말로 0건이 되면 이전 행이 남는다. 결과의 skipped 로 알 수 있다."""
+    done, skipped = {}, []
+
+    def send(table, rows):
+        if rows:
+            done[table] = write(table, rows, replace=True)["written"]
+        else:
+            skipped.append(table)
+
+    for key, (table, cols, defaults) in _LIB.items():
+        rows = []
+        for x in data.get(key) or []:
+            row = {c: _value(x.get(src), defaults.get(c)) for c, src in cols.items()}
+            if key == "series":
+                row["extra"] = {k: v for k, v in x.items() if k not in cols.values()}
+            rows.append(row)
+        send(table, rows)
+    send("lib_books", [{"list": name, "book_key": _book_key(b), "t": b["t"], "payload": b}
+                       for name in ("recs", "newbooks") for b in data.get(name) or []])
+    # 기준 시각(asOf)이 들어 있는 feed 를 마지막에 보내, 앞에서 실패하면 화면의 시각도 바뀌지 않게 한다
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    feed = [{"section": k, "payload": v, "updated_at": now} for k, v in data.items()
+            if k not in _LIB and k not in ("recs", "newbooks") and v is not None]
+    if feed:
+        done["lib_feed"] = write("lib_feed", feed)["written"]
+    return {"written": done, "skipped": skipped}
