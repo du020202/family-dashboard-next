@@ -2363,7 +2363,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <div class="phead">
           <h2>도서관</h2>
           <span class="sub" id="libSub">—</span>
-          <div class="sp"><a class="btn dark" id="libTopLink" href="https://du020202.github.io/library-dashboard/" target="_blank" rel="noopener">도서관 대시보드 열기 ↗</a></div>
+          <div class="sp"><a class="btn dark" id="libTopLink" href="https://du020202.github.io/library-dashboard-next/" target="_blank" rel="noopener">도서관 대시보드 열기 ↗</a></div>
         </div>
         <div class="pgrid rlib">
           <div id="libCards" class="libcards" style="grid-column:span 12"></div>
@@ -2377,7 +2377,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
             <div class="ch"><span class="ic">📌</span><b>수령 · 예약 · 상호대차</b><span class="tag" id="libAsOf">—</span></div>
             <div id="libRet"></div>
             <div id="libSecs"></div>
-            <a class="plink" id="libBotLink" href="https://du020202.github.io/library-dashboard/" target="_blank" rel="noopener">도서관 대시보드 열기 ↗</a>
+            <a class="plink" id="libBotLink" href="https://du020202.github.io/library-dashboard-next/" target="_blank" rel="noopener">도서관 대시보드 열기 ↗</a>
           </div>
         </div>
       </section>
@@ -4401,8 +4401,12 @@ function pickupReturnHtml(l,compact){
   if(foot.length)h+='<div class="lret-foot">* '+foot.join(' · ')+'</div>';
   return h+'</div>';
 }
+/* 도서관 대시보드는 항상 library-dashboard-next 로 연다. family_feed 의 library.url 이
+   구 주소(library-dashboard/)로 남아 있어도 그대로 쓰지 않고 새 주소로 바꾼다 (2026-12-26). */
+var LIB_NEXT_URL='https://du020202.github.io/library-dashboard-next/';
+function libOpenUrl(){var u=((DATA.library||{}).url||'');if(!u||/^https?:\/\/du020202\.github\.io\/library-dashboard\/?(\?|#|$)/.test(u))return LIB_NEXT_URL;return u;}
 function renderLibPage(){
-  var l=DATA.library||{},url=l.url||'https://du020202.github.io/library-dashboard/';
+  var l=DATA.library||{},url=libOpenUrl();
   $('#libSub').textContent='가족 3계정 · 도서관 '+((l.libs||[]).length||3)+'곳 · 대출 '+(l.loans||0)+'권 · 연체 '+(l.overdue||0);
   $('#libTopLink').href=url;$('#libBotLink').href=url;
   $('#libAsOf').textContent=(l.asOf||'').slice(5)||'—';
@@ -4894,7 +4898,7 @@ document.addEventListener('click',function(e){
       S.climb=S.climb||{step:1,attended:0,demo:true};
       S.climb.step=i;S.climb.demo=false;save();toast('클라이밍 단계를 바꿨어요');break;
     }
-    case 'lib-open':window.open((DATA.library||{}).url||'https://du020202.github.io/library-dashboard/','_blank','noopener');break;
+    case 'lib-open':window.open(libOpenUrl(),'_blank','noopener');break;
     /* ---- 모바일 v5 ---- */
     case 'm4who':M4WHO=el.getAttribute('data-who')||'all';M4TASKS=true;m4Today();break;
     case 'm4tasks':M4TASKS=!M4TASKS;m4Today();break;
