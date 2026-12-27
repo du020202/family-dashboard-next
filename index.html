@@ -3979,6 +3979,12 @@ function renderGantt(){
         t:blockLabel(it.subject),
         c:(it.subject==='weblis'?'web':'sub')});
     });
+    var dstr=weekDowDate(dow,wbase);
+    (DATA.once||[]).forEach(function(e){
+      if(e.date!==dstr||e.who!=='kid'||!e.time)return;
+      var lbl=String(e.title||'').replace(/^아쿠아에듀스타\s*/,'').replace(/^클랑피아노\s*/,'피아노 ').trim();
+      blocks.push({s:e.time,e:e.end||hm(mins(e.time)+60),t:lbl||'보강',c:'sub'});
+    });
     blocks.sort(function(a,b){return mins(a.s)-mins(b.s)});
     /* 하교 직후 20분 이내에 피아노·클라이밍이 시작하면 학교 영역을 그 시작까지 이어 붙인다(빈 칸 방지) */
     if(blocks.length>1&&blocks[0].c==='sch'){var gap=mins(blocks[1].s)-mins(blocks[0].e);if(gap>0&&gap<=20)blocks[0].e=blocks[1].s}
@@ -3998,6 +4004,13 @@ function renderGantt(){
       if(isWeeklySkipped(weekDowDate(dow,wbase),it))return;
       items.push({t:it.time,n:blockLabel(it.subject)});
     });
+    var dstr=weekDowDate(dow,wbase);
+    (DATA.once||[]).forEach(function(e){
+      if(e.date!==dstr||e.who!=='kid'||!e.time)return;
+      var lbl=String(e.title||'').replace(/^아쿠아에듀스타\s*/,'').replace(/^클랑피아노\s*/,'피아노 ').trim();
+      items.push({t:e.time,n:lbl||'보강'});
+    });
+    items.sort(function(a,b){return mins(a.t)-mins(b.t)});
     return '<div class="mtrow'+(dow===NDOW?' today':'')+'"><span class="mt-d">'+DAY[dow]+'</span><span class="mt-x">'+
       (items.map(function(x){return x.t+' '+x.n}).join(' · ')||'일정 없음')+'</span></div>';
   }).join('');
