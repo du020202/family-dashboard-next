@@ -4907,9 +4907,12 @@ document.addEventListener('click',function(e){
       save();mAchAll();break;
     }
     case 'climb-step':{
-      var i=+el.getAttribute('data-i');
+      var i=+el.getAttribute('data-i'),nSteps=((DATA.climbing&&DATA.climbing.steps)||[]).length||4;
       S.climb=S.climb||{step:1,attended:0,demo:true};
-      S.climb.step=i;S.climb.demo=false;save();toast('클라이밍 단계를 바꿨어요');break;
+      /* 1단계만 있을 때는 클릭마다 진행 중(0) ↔ 완료(1) 토글, 여러 단계는 기존처럼 단계 이동 */
+      if(nSteps===1)S.climb.step=(+S.climb.step>=1?0:1);
+      else S.climb.step=(+S.climb.step===i&&i===nSteps-1?nSteps:i);
+      S.climb.demo=false;save();toast(S.climb.step>=nSteps?'클라이밍 완료로 표시했어요':'클라이밍 단계를 바꿨어요');break;
     }
     case 'lib-open':window.open(libOpenUrl(),'_blank','noopener');break;
     /* ---- 모바일 v5 ---- */
