@@ -3971,8 +3971,8 @@ function renderGantt(){
   $('#ghours').innerHTML=[8,10,12,14,16,18].map(function(x){return '<span style="left:'+pct(x*60)+'%">'+pad(x)+'</span>'}).join('');
   var html=rows.map(function(dow){
     var blocks=[];
-    /* 학교 영역은 그날 실제 마지막 교시 끝까지 — 화요일 6교시(13:50~14:30)도 보이게 */
-    if(dow>=1&&dow<=5)blocks.push({s:info.start||'08:50',e:schoolEndFor(wk[dow-1]),t:'학교',c:'sch'});
+    /* 학교 영역은 그날 실제 마지막 교시 끝까지 — 화요일 6교시(13:50~14:30)도 보이게. 방학 기간은 제외 */
+    if(dow>=1&&dow<=5&&!schoolVacation(wk[dow-1]))blocks.push({s:info.start||'08:50',e:schoolEndFor(wk[dow-1]),t:'학교',c:'sch'});
     ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
       if(isWeeklySkipped(weekDowDate(dow,wbase),it))return;
       blocks.push({s:it.time,e:it.end||hm(mins(it.time)+60),
@@ -3999,7 +3999,7 @@ function renderGantt(){
   $('#gantt').innerHTML=html;
   $('#mtt').innerHTML=rows.map(function(dow){
     var items=[];
-    if(dow>=1&&dow<=5)items.push({t:info.start||'08:50',n:'학교'});
+    if(dow>=1&&dow<=5&&!schoolVacation(wk[dow-1]))items.push({t:info.start||'08:50',n:'학교'});
     ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
       if(isWeeklySkipped(weekDowDate(dow,wbase),it))return;
       items.push({t:it.time,n:blockLabel(it.subject)});
