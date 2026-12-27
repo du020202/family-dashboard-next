@@ -3982,7 +3982,7 @@ function renderGantt(){
     var dstr=weekDowDate(dow,wbase);
     (DATA.once||[]).forEach(function(e){
       if(e.date!==dstr||e.who!=='kid'||!e.time)return;
-      var lbl=String(e.title||'').replace(/^아쿠아에듀스타\s*/,'').replace(/^클랑피아노\s*/,'피아노 ').trim();
+      var lbl=String(e.title||'').replace(/^\S+\s+(?=수영|피아노|클라이밍)/,'').trim();
       blocks.push({s:e.time,e:e.end||hm(mins(e.time)+60),t:lbl||'보강',c:'sub'});
     });
     blocks.sort(function(a,b){return mins(a.s)-mins(b.s)});
@@ -4007,7 +4007,7 @@ function renderGantt(){
     var dstr=weekDowDate(dow,wbase);
     (DATA.once||[]).forEach(function(e){
       if(e.date!==dstr||e.who!=='kid'||!e.time)return;
-      var lbl=String(e.title||'').replace(/^아쿠아에듀스타\s*/,'').replace(/^클랑피아노\s*/,'피아노 ').trim();
+      var lbl=String(e.title||'').replace(/^\S+\s+(?=수영|피아노|클라이밍)/,'').trim();
       items.push({t:e.time,n:lbl||'보강'});
     });
     items.sort(function(a,b){return mins(a.t)-mins(b.t)});
